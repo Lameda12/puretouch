@@ -20,6 +20,8 @@ var (
 	flagShame         bool
 	flagFunny         bool
 	flagChill         bool
+	flagSexy          bool
+	flagMotivation    bool
 	flagCustomDir     string
 	flagCustomFiles   string
 	flagCooldown      int
@@ -49,16 +51,18 @@ func Execute() {
 }
 
 func init() {
-	rootCmd.Flags().BoolVarP(&flagShame, "shame", "S", false, "Enable shame mode")
-	rootCmd.Flags().BoolVarP(&flagFunny, "funny", "f", false, "Enable funny/meme mode")
+	rootCmd.Flags().BoolVarP(&flagShame, "shame", "S", false, "Enable shame mode (sad trombone, crickets, wasted)")
+	rootCmd.Flags().BoolVarP(&flagFunny, "funny", "f", false, "Enable funny/meme mode (vine boom, bruh, goat scream)")
 	rootCmd.Flags().BoolVarP(&flagChill, "chill", "c", false, "Enable chill/ASMR mode (default)")
-	rootCmd.Flags().StringVar(&flagCustomDir, "custom", "", "Path to custom MP3 directory")
-	rootCmd.Flags().StringVar(&flagCustomFiles, "custom-files", "", "Comma-separated list of MP3 files")
+	rootCmd.Flags().BoolVarP(&flagSexy, "sexy", "x", false, "Enable sexy mode (sultry ASMR reactions)")
+	rootCmd.Flags().BoolVarP(&flagMotivation, "motivation", "m", false, "Enable motivation mode (hype, airhorn, energy)")
+	rootCmd.Flags().StringVar(&flagCustomDir, "custom", "", "Path to a custom MP3 directory")
+	rootCmd.Flags().StringVar(&flagCustomFiles, "custom-files", "", "Comma-separated list of custom MP3 file paths")
 	rootCmd.Flags().IntVar(&flagCooldown, "cooldown", 750, "Cooldown between responses in milliseconds")
-	rootCmd.Flags().Float64Var(&flagMinAmplitude, "min-amplitude", 0.05, "Minimum amplitude threshold (0.0-1.0)")
-	rootCmd.Flags().BoolVar(&flagFast, "fast", false, "Enable faster detection (shorter cooldown, higher sensitivity)")
-	rootCmd.Flags().BoolVar(&flagVolumeScaling, "volume-scaling", false, "Scale playback volume by slap amplitude")
-	rootCmd.Flags().Float64Var(&flagSpeed, "speed", 1.0, "Playback speed multiplier")
+	rootCmd.Flags().Float64Var(&flagMinAmplitude, "min-amplitude", 0.15, "Minimum amplitude threshold (0.0-1.0); raise to ignore ambient noise")
+	rootCmd.Flags().BoolVar(&flagFast, "fast", false, "Enable faster detection (cooldown=300ms, amplitude=0.08)")
+	rootCmd.Flags().BoolVar(&flagVolumeScaling, "volume-scaling", false, "Scale playback volume by slap amplitude (harder = louder)")
+	rootCmd.Flags().Float64Var(&flagSpeed, "speed", 1.0, "Playback speed multiplier (0.5=slow, 2.0=double)")
 }
 
 func run(cmd *cobra.Command, args []string) error {
@@ -66,17 +70,17 @@ func run(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("puretouch requires sudo for accelerometer access")
 	}
 
-	if err := mode.ValidateFlags(flagShame, flagFunny, flagChill); err != nil {
+	if err := mode.ValidateFlags(flagShame, flagFunny, flagChill, flagSexy, flagMotivation); err != nil {
 		return err
 	}
 
-	m := mode.FromFlags(flagShame, flagFunny, flagChill)
+	m := mode.FromFlags(flagShame, flagFunny, flagChill, flagSexy, flagMotivation)
 
 	cooldown := time.Duration(flagCooldown) * time.Millisecond
 	minAmp := flagMinAmplitude
 	if flagFast {
 		cooldown = 300 * time.Millisecond
-		minAmp = 0.03
+		minAmp = 0.08
 	}
 
 	var files []string
@@ -93,8 +97,14 @@ func run(cmd *cobra.Command, args []string) error {
 		}
 	}
 
-	modeName := map[mode.Mode]string{mode.Chill: "chill", mode.Shame: "shame", mode.Funny: "funny"}
-	fmt.Printf("puretouch running in %s mode. Touch your MacBook…\n", modeName[m])
+	modeNames := map[mode.Mode]string{
+		mode.Chill:      "chill",
+		mode.Shame:      "shame",
+		mode.Funny:      "funny",
+		mode.Sexy:       "sexy",
+		mode.Motivation: "motivation",
+	}
+	fmt.Printf("puretouch running in %s mode. Touch your MacBook…\n", modeNames[m])
 
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer cancel()

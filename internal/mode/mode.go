@@ -13,6 +13,8 @@ const (
 	Chill Mode = iota
 	Shame
 	Funny
+	Sexy
+	Motivation
 )
 
 func AudioDir(m Mode, customDir string) (string, error) {
@@ -24,16 +26,18 @@ func AudioDir(m Mode, customDir string) (string, error) {
 		return "", fmt.Errorf("could not determine home directory: %w", err)
 	}
 	names := map[Mode]string{
-		Chill: "chill",
-		Shame: "shame",
-		Funny: "funny",
+		Chill:      "chill",
+		Shame:      "shame",
+		Funny:      "funny",
+		Sexy:       "sexy",
+		Motivation: "motivation",
 	}
 	return filepath.Join(home, ".puretouch", names[m]), nil
 }
 
-func ValidateFlags(shame, funny, chill bool) error {
+func ValidateFlags(shame, funny, chill, sexy, motivation bool) error {
 	count := 0
-	for _, f := range []bool{shame, funny, chill} {
+	for _, f := range []bool{shame, funny, chill, sexy, motivation} {
 		if f {
 			count++
 		}
@@ -44,12 +48,18 @@ func ValidateFlags(shame, funny, chill bool) error {
 	return nil
 }
 
-func FromFlags(shame, funny, chill bool) Mode {
+func FromFlags(shame, funny, chill, sexy, motivation bool) Mode {
 	if shame {
 		return Shame
 	}
 	if funny {
 		return Funny
+	}
+	if sexy {
+		return Sexy
+	}
+	if motivation {
+		return Motivation
 	}
 	return Chill
 }
