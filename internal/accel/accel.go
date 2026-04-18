@@ -5,6 +5,7 @@ import (
 	"math"
 	"time"
 
+	"github.com/taigrr/apple-silicon-accelerometer/sensor"
 	"github.com/taigrr/apple-silicon-accelerometer/shm"
 )
 
@@ -20,21 +21,46 @@ func AmplitudeFromXYZ(x, y, z float64) float64 {
 	return math.Sqrt(x*x + y*y + z*z)
 }
 
-// Listen polls the accelerometer and sends events above threshold to ch.
+// Listen creates the shm ring, starts the IOKit HID sensor worker, then
+// polls the ring and sends events above threshold to ch.
 // Returns when ctx is cancelled. Call with go Listen(...).
 func Listen(ctx context.Context, threshold float64, cooldown time.Duration, ch chan<- Event) {
-	ring, err := shm.OpenRing(shm.NameAccel)
+	ring, err := shm.CreateRing(shm.NameAccel)
 	if err != nil {
 		close(ch)
 		return
 	}
 	defer ring.Close()
+	defer ring.Unlink()
+
+	sensorReady := make(chan struct{})
+	sensorErr := make(chan error, 1)
+
+	// sensor.Run blocks forever in CFRunLoop and must run on a locked OS thread.
+	go func() {
+		close(sensorReady)
+		if err := sensor.Run(sensor.Config{AccelRing: ring}); err != nil {
+			sensorErr <- err
+		}
+	}()
+
+	select {
+	case <-sensorReady:
+	case err := <-sensorErr:
+		_ = err
+		close(ch)
+		return
+	}
 
 	var lastTotal uint64
 	last := time.Time{}
 	for {
 		select {
 		case <-ctx.Done():
+			return
+		case err := <-sensorErr:
+			_ = err
+			close(ch)
 			return
 		default:
 		}
