@@ -2,6 +2,7 @@ package mode
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 )
@@ -14,17 +15,20 @@ const (
 	Funny
 )
 
-func AudioDir(m Mode, customDir string) string {
+func AudioDir(m Mode, customDir string) (string, error) {
 	if customDir != "" {
-		return customDir
+		return customDir, nil
 	}
-	home, _ := os.UserHomeDir()
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", fmt.Errorf("could not determine home directory: %w", err)
+	}
 	names := map[Mode]string{
 		Chill: "chill",
 		Shame: "shame",
 		Funny: "funny",
 	}
-	return filepath.Join(home, ".puretouch", names[m])
+	return filepath.Join(home, ".puretouch", names[m]), nil
 }
 
 func ValidateFlags(shame, funny, chill bool) error {
@@ -40,7 +44,7 @@ func ValidateFlags(shame, funny, chill bool) error {
 	return nil
 }
 
-func FromFlags(shame, funny bool) Mode {
+func FromFlags(shame, funny, chill bool) Mode {
 	if shame {
 		return Shame
 	}
