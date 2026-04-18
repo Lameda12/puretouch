@@ -107,7 +107,10 @@ func run(cmd *cobra.Command, args []string) error {
 		case <-ctx.Done():
 			fmt.Println("\npuretouch stopped.")
 			return nil
-		case event := <-ch:
+		case event, ok := <-ch:
+			if !ok {
+				return fmt.Errorf("puretouch requires Apple Silicon (M1+): accelerometer unavailable")
+			}
 			path, err := audio.Pick(files)
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "pick error: %v\n", err)

@@ -2,9 +2,7 @@ package accel
 
 import (
 	"context"
-	"fmt"
 	"math"
-	"os"
 	"time"
 
 	"github.com/taigrr/apple-silicon-accelerometer/shm"
@@ -27,7 +25,7 @@ func AmplitudeFromXYZ(x, y, z float64) float64 {
 func Listen(ctx context.Context, threshold float64, cooldown time.Duration, ch chan<- Event) {
 	ring, err := shm.OpenRing(shm.NameAccel)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "puretouch: accelerometer unavailable: %v\n", err)
+		close(ch)
 		return
 	}
 	defer ring.Close()
