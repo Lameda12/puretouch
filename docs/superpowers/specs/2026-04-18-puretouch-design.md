@@ -84,13 +84,60 @@ Single binary. No config file — all configuration is via flags. No network acc
 | `github.com/spf13/cobra` | CLI flag parsing |
 | `github.com/charmbracelet/fang` | Styled help output |
 
+## Recommended Sound Pack
+
+Named sounds the user should install per mode. All available free/royalty-free from Pixabay, Myinstants, Mixkit, or Uppbeat.
+
+### `--shame` (`~/.puretouch/shame/`)
+
+| Filename | Description | Source |
+|----------|-------------|--------|
+| `shame-bell.mp3` | Game of Thrones "shame!" bell ring | Myinstants / QuickSounds |
+| `tsk-tsk.mp3` | Disapproving tongue click | Pixabay |
+| `shame-on-you.mp3` | Male voice "Shame on you!" | Storyblocks |
+| `sad-trombone.mp3` | Classic wah-wah fail horn | Pixabay / Mixkit |
+| `deep-sigh.mp3` | Theatrical disappointed exhale | Pixabay |
+| `nostalgia-critic-shame.mp3` | "For shame!!!" voice clip | Myinstants |
+| `soap-opera-sting.mp3` | Dramatic orchestral stab | Uppbeat |
+| `whispered-judgment.mp3` | Soft "I'm not angry, just disappointed" | Pixabay |
+
+### `--funny` (`~/.puretouch/funny/`)
+
+| Filename | Description | Source |
+|----------|-------------|--------|
+| `vine-boom.mp3` | The iconic Vine bass boom | Myinstants / Pixabay |
+| `bruh.mp3` | Classic "bruh" voice drop | Myinstants |
+| `fart-reverb.mp3` | Wet reverb fart | Pixabay |
+| `cartoon-boing.mp3` | Spring boing SFX | Mixkit |
+| `npc-hmm.mp3` | NPC ambient response sound | Myinstants |
+| `skibidi.mp3` | Skibidi toilet intro clip | Myinstants |
+| `illuminati.mp3` | Illuminati confirmed ding | Myinstants |
+| `to-be-continued.mp3` | Roundabout bass hit | Myinstants |
+| `emotional-damage.mp3` | "Emotional damage!" voice | Myinstants |
+| `laugh-track.mp3` | Studio audience laughter | Mixkit |
+
+### `--chill` (`~/.puretouch/chill/`)
+
+| Filename | Description | Source |
+|----------|-------------|--------|
+| `rain-gentle.mp3` | Soft rain on window | Pixabay |
+| `firecrackle.mp3` | Crackling fireplace | Pixabay |
+| `keyboard-asmr.mp3` | Gentle mechanical keyboard taps | Pixabay |
+| `glass-tap.mp3` | Single crystal glass tap | Pixabay |
+| `page-turn.mp3` | Slow book page rustling | Pixabay |
+| `whisper-relax.mp3` | Soft unintelligible whisper | Uppbeat |
+| `water-drops.mp3` | Slow water droplets | Pixabay |
+| `pencil-scratch.mp3` | Soft pencil writing on paper | Pixabay |
+| `wind-chime.mp3` | Single wind chime tone | Mixkit |
+| `deep-breath.mp3` | Slow calm exhale | Pixabay |
+
 ## Audio Directory Setup
 
 Users install sounds manually before running:
 
 ```
 mkdir -p ~/.puretouch/shame ~/.puretouch/funny ~/.puretouch/chill
-# drop .mp3 files into each folder
+# drop .mp3 files into each folder — see Recommended Sound Pack above
 ```
 
 The tool exits with a clear error if the active mode's directory is empty or missing.
